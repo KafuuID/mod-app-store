@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modding Archive - Download Mod Gratis</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        appbg: '#0f172a',      
+                        cardbg: '#1e293b',     
+                        searchbg: '#334155',   
+                        bordercolor: '#334155',
+                        primary: '#3b82f6',    
+                        textmuted: '#94a3b8'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        body { background-color: #0f172a; color: #f8fafc; overflow-x: hidden; }
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        #sidebar { transition: transform 0.3s ease-in-out; }
+        .modal-enter { animation: fadeIn 0.2s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .page-enter {
+            animation: pageFadeIn 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        @keyframes pageFadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/60 z-40 hidden"></div>
+    <div id="sidebar" class="fixed inset-y-0 left-0 w-[280px] bg-cardbg z-50 transform -translate-x-full flex flex-col shadow-2xl border-r border-bordercolor">
+        <div class="p-5 flex items-center justify-between border-b border-bordercolor">
+            <div class="flex items-center gap-3">
+                <i class="fa-brands fa-android text-primary text-xl"></i>
+                <span class="font-bold text-lg text-white tracking-tight">Modding Archive</span>
+            </div>
+            <i class="fa-solid fa-xmark text-gray-400 text-xl cursor-pointer p-1" onclick="toggleSidebar()"></i>
+        </div>
+        <div class="flex-1 overflow-y-auto py-2 hide-scroll">
+            <p class="px-5 py-3 text-[11px] font-bold text-gray-500 uppercase tracking-wider">Menu Utama</p>
+            <a href="#" onclick="bukaHalaman('beranda'); toggleSidebar()" class="flex items-center gap-4 px-5 py-3 text-gray-300 hover:bg-searchbg transition">
+                <i class="fa-solid fa-house-chimney w-5 text-center"></i> <span class="font-medium text-sm">Beranda</span>
+            </a>
+            <a href="#" onclick="bukaHalaman('beranda'); ubahKategori('Movie/Series'); toggleSidebar()" class="flex items-center gap-4 px-5 py-3 text-gray-300 hover:bg-searchbg transition">
+                <i class="fa-solid fa-play w-5 text-center"></i> <span class="font-medium text-sm">Stream Movie/Series</span>
+            </a>
+            <a href="#" onclick="toggleKategoriModal(); toggleSidebar()" class="flex items-center gap-4 px-5 py-3 text-gray-300 hover:bg-searchbg transition">
+                <i class="fa-solid fa-filter w-5 text-center"></i> <span class="font-medium text-sm flex-1">Semua Kategori</span> <i class="fa-solid fa-chevron-right text-xs text-gray-500"></i>
+            </a>
+
+            <p class="px-5 py-3 text-[11px] font-bold text-gray-500 uppercase tracking-wider mt-2">Layanan Pengguna</p>
+            <div class="px-4 flex flex-col gap-2.5 mb-1">
+                <a href="https://lnk.bio/KafuuID" target="_blank" class="flex items-center gap-4 px-4 py-3 text-emerald-400 hover:bg-searchbg transition border border-bordercolor rounded-xl">
+                    <i class="fa-solid fa-mug-hot w-5 text-center"></i> <span class="font-medium text-sm">Dukung Modder</span>
+                </a>
+                <a href="https://t.me/+ZOmhJ0TUYzQ1NzA1" target="_blank" class="flex items-center gap-4 px-4 py-3 text-gray-300 hover:bg-searchbg transition border border-bordercolor rounded-xl">
+                    <i class="fa-solid fa-paper-plane w-5 text-center text-blue-400"></i> <span class="font-medium text-sm">Request Mod Aplikasi</span>
+                </a>
+            </div>
+            <a href="https://t.me/BaristaNet" target="_blank" class="flex items-center gap-4 px-5 py-3 text-gray-300 hover:bg-searchbg transition">
+                <i class="fa-brands fa-telegram w-5 text-center text-blue-400"></i> <span class="font-medium text-sm">Channel Telegram</span>
+            </a>
+        </div>
+        <div class="p-5 text-center border-t border-bordercolor">
+            <p class="text-xs text-gray-500 font-medium">Created by KafuuID</p>
+        </div>
+    </div>
+
+    <div id="kategoriModalOverlay" class="fixed inset-0 bg-black/60 z-50 hidden flex justify-center items-center p-4">
+        <div class="bg-cardbg w-full max-w-[300px] rounded-2xl border border-bordercolor flex flex-col max-h-[80vh] modal-enter">
+            <div class="p-4 border-b border-bordercolor flex items-center justify-between">
+                <h3 class="font-bold text-white flex items-center gap-2"><i class="fa-solid fa-filter text-primary text-sm"></i> Pilih Kategori</h3>
+                <button onclick="toggleKategoriModal()" class="w-8 h-8 bg-searchbg rounded-full flex items-center justify-center text-gray-400 hover:text-white border border-bordercolor"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 overflow-y-auto hide-scroll flex flex-col gap-2">
+                <button id="btn-cat-Semua" onclick="ubahKategori('Semua')" class="kategori-btn w-full bg-primary text-white text-sm font-semibold py-3.5 px-4 rounded-xl flex items-center justify-between transition">Semua <i class="fa-regular fa-circle-check status-icon text-white"></i></button>
+                <button id="btn-cat-Short Drama" onclick="ubahKategori('Short Drama')" class="kategori-btn w-full bg-appbg border border-bordercolor text-gray-300 text-sm font-semibold py-3.5 px-4 rounded-xl text-left hover:bg-searchbg transition flex items-center justify-between">Short Drama <i class="fa-regular fa-circle-check status-icon text-transparent"></i></button>
+                <button id="btn-cat-Streaming" onclick="ubahKategori('Streaming')" class="kategori-btn w-full bg-appbg border border-bordercolor text-gray-300 text-sm font-semibold py-3.5 px-4 rounded-xl text-left hover:bg-searchbg transition flex items-center justify-between">Streaming <i class="fa-regular fa-circle-check status-icon text-transparent"></i></button>
+                <button id="btn-cat-Movie/Series" onclick="ubahKategori('Movie/Series')" class="kategori-btn w-full bg-appbg border border-bordercolor text-gray-300 text-sm font-semibold py-3.5 px-4 rounded-xl text-left hover:bg-searchbg transition flex items-center justify-between">Movie/Series <i class="fa-regular fa-circle-check status-icon text-transparent"></i></button>
+                <button id="btn-cat-Televisi" onclick="ubahKategori('Televisi')" class="kategori-btn w-full bg-appbg border border-bordercolor text-gray-300 text-sm font-semibold py-3.5 px-4 rounded-xl text-left hover:bg-searchbg transition flex items-center justify-between">Televisi <i class="fa-regular fa-circle-check status-icon text-transparent"></i></button>
+                <button id="btn-cat-Entertainment" onclick="ubahKategori('Entertainment')" class="kategori-btn w-full bg-appbg border border-bordercolor text-gray-300 text-sm font-semibold py-3.5 px-4 rounded-xl text-left hover:bg-searchbg transition flex items-center justify-between">Entertainment <i class="fa-regular fa-circle-check status-icon text-transparent"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="sortModalOverlay" class="fixed inset-0 bg-black/60 z-50 hidden flex justify-center items-center p-4">
+        <div class="bg-cardbg w-full max-w-[300px] rounded-2xl border border-bordercolor flex flex-col max-h-[80vh] modal-enter">
+            <div class="p-4 border-b border-bordercolor flex items-center justify-between">
+                <h3 class="font-bold text-white flex items-center gap-2"><i class="fa-solid fa-arrow-down-short-wide text-primary text-sm"></i> Urutkan</h3>
+                <button onclick="toggleSortModal()" class="w-8 h-8 bg-searchbg rounded-full flex items-center justify-center text-gray-400 hover:text-white border border-bordercolor"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 overflow-y-auto hide-scroll flex flex-col gap-2">
+                <button id="btn-sort-Terbaru" onclick="ubahSortir('Terbaru')" class="sort-btn w-full bg-primary text-white text-sm font-semibold py-3.5 px-4 rounded-xl flex items-center justify-between transition">Terbaru <i class="fa-regular fa-circle-check sort-status-icon text-white"></i></button>
+                <button id="btn-sort-Terlama" onclick="ubahSortir('Terlama')" class="sort-btn w-full bg-appbg border border-bordercolor text-gray-300 text-sm font-semibold py-3.5 px-4 rounded-xl text-left hover:bg-searchbg transition flex items-center justify-between">Terlama <i class="fa-regular fa-circle-check sort-status-icon text-transparent"></i></button>
+                <button id="btn-sort-A-Z" onclick="ubahSortir('A-Z')" class="sort-btn w-full bg-appbg border border-bordercolor text-gray-300 text-sm font-semibold py-3.5 px-4 rounded-xl text-left hover:bg-searchbg transition flex items-center justify-between">A - Z <i class="fa-regular fa-circle-check sort-status-icon text-transparent"></i></button>
+                <button id="btn-sort-Z-A" onclick="ubahSortir('Z-A')" class="sort-btn w-full bg-appbg border border-bordercolor text-gray-300 text-sm font-semibold py-3.5 px-4 rounded-xl text-left hover:bg-searchbg transition flex items-center justify-between">Z - A <i class="fa-regular fa-circle-check sort-status-icon text-transparent"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="sticky top-0 z-30 bg-cardbg border-b border-bordercolor p-3 shadow-sm">
+        <div class="flex items-center gap-4 max-w-md mx-auto">
+            <i class="fa-solid fa-bars text-gray-300 text-xl cursor-pointer px-1 hover:text-white transition" onclick="toggleSidebar()"></i>
+            <i class="fa-brands fa-android text-primary text-xl"></i>
+            <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-2.5 text-gray-500 text-xs"></i>
+                <input type="text" id="searchInput" onkeyup="cariAplikasi()" placeholder="Cari aplikasi/developer..." 
+                       class="w-full bg-appbg text-xs text-gray-200 rounded-full py-2.5 pl-9 pr-4 focus:outline-none border border-transparent focus:border-bordercolor transition shadow-inner">
+            </div>
+        </div>
+    </nav>
+
+    <div id="beranda" class="page-section page-enter flex flex-col min-h-screen" style="display: flex;">
+        <main class="max-w-md mx-auto px-4 mt-6 flex-1 w-full">
+            
+            <div class="mb-6">
+                <h1 class="text-xl font-bold text-white mb-2">Modding <span class="text-primary">Archive</span></h1>
+                <p class="text-gray-400 text-xs leading-relaxed mb-3">
+                    Disini kamu bisa menemukan koleksi mod eksklusif langsung dari grup dan channel Telegram saya. Semua rilis dijamin aman, dengan link download yang mudah dan bebas ribet.
+                </p>
+                <p class="text-primary font-medium text-[11px]">Download Mudah, tanpa shortlink, tanpa password, dan siap instal</p>
+            </div>
+
+            <div class="bg-cardbg rounded-xl p-4 mb-6 border border-bordercolor shadow-sm flex flex-col gap-4">
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleKategoriModal()" class="bg-appbg border border-bordercolor px-4 py-2 rounded-lg flex items-center gap-2 text-sm font-semibold text-white hover:bg-searchbg transition shadow-sm">
+                        <i class="fa-solid fa-filter text-primary"></i> Kategori
+                    </button>
+                    <div class="text-xs text-gray-400 font-medium">
+                        Filter Aktif: <span id="teksFilterAktif" class="bg-primary border border-primary text-white font-semibold px-3 py-1.5 rounded-lg shadow-sm ml-1">Semua</span>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-gray-400">
+                        <i class="fa-solid fa-arrow-down-short-wide text-primary"></i> Diurutkan
+                    </div>
+                    <button onclick="toggleSortModal()" id="sortStatusBtn" class="bg-appbg border border-bordercolor text-white text-[11px] font-semibold px-3.5 py-1.5 rounded-lg hover:bg-searchbg transition shadow-sm">
+                        Terbaru
+                    </button>
+                </div>
+            </div>
+
+            <div id="appList" class="space-y-4 pb-8">
+                
+                <div data-kategori="Televisi,Entertainment" data-date="2026-04-30" data-nama="BitTV" onclick="bukaHalaman('detail-bittv')" class="app-card bg-cardbg rounded-xl p-4 border border-bordercolor cursor-pointer hover:border-primary/50 transition shadow-sm">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex gap-4 items-center">
+                            <div class="w-14 h-14 bg-blue-600 rounded-[0.8rem] flex items-center justify-center font-bold text-white text-xl text-center leading-none border border-gray-800 shadow-sm">BT</div>
+                            <div>
+                                <h2 class="text-base font-bold text-white mb-0.5">BitTV</h2>
+                                <p class="text-gray-400 text-[10px] font-medium uppercase tracking-wide mb-1.5">ONLINE TV</p>
+                                <div class="flex items-center gap-1.5 text-[10px] text-gray-300 bg-appbg px-2 py-0.5 rounded w-max border border-bordercolor">
+                                    <i class="fa-solid fa-calendar-days text-primary"></i> 21 April 2026
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end gap-1">
+                            <span class="bg-primary/20 text-blue-400 text-[9px] px-2 py-1 rounded font-semibold w-max">Televisi</span>
+                        </div>
+                    </div>
+                    <div class="bg-appbg py-2.5 px-3 rounded-xl border border-bordercolor/60 text-[11px] text-gray-400 flex items-center gap-2 font-medium">
+                        <i class="fa-solid fa-wand-magic-sparkles text-primary/80"></i> Tanpa Iklan & Bypass Dialog ...
+                    </div>
+                </div>
+
+                <div data-kategori="Short Drama" data-date="2026-04-30" data-nama="GoodShort" onclick="bukaHalaman('detail-goodshort')" class="app-card bg-cardbg rounded-xl p-4 border border-bordercolor cursor-pointer hover:border-primary/50 transition shadow-sm">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex gap-4 items-center">
+                            <div class="w-14 h-14 bg-red-600 rounded-[0.8rem] flex items-center justify-center font-bold text-white text-xl text-center leading-none border border-gray-800 shadow-sm">GS</div>
+                            <div>
+                                <h2 class="text-base font-bold text-white mb-0.5">GoodShort</h2>
+                                <p class="text-gray-400 text-[10px] font-medium uppercase tracking-wide mb-1.5">GOODSHORT TEAM</p>
+                                <div class="flex items-center gap-1.5 text-[10px] text-gray-300 bg-appbg px-2 py-0.5 rounded w-max border border-bordercolor">
+                                    <i class="fa-solid fa-calendar-days text-primary"></i> 21 April 2026
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end">
+                            <span class="bg-primary/20 text-blue-400 text-[9px] px-2 py-1 rounded font-semibold w-max">Short Drama</span>
+                        </div>
+                    </div>
+                    <div class="bg-appbg py-2.5 px-3 rounded-xl border border-bordercolor/60 text-[11px] text-gray-400 flex items-center gap-2 font-medium">
+                        <i class="fa-solid fa-wand-magic-sparkles text-primary/80"></i> Premium Content Unlocked ...
+                    </div>
+                </div>
+
+                <div data-kategori="Short Drama" data-date="2026-04-28" data-nama="DramaBox" onclick="bukaHalaman('detail-dramabox')" class="app-card bg-cardbg rounded-xl p-4 border border-bordercolor cursor-pointer hover:border-primary/50 transition shadow-sm">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex gap-4 items-center">
+                            <div class="w-14 h-14 bg-purple-900 rounded-[0.8rem] flex items-center justify-center font-bold text-white text-xl text-center leading-none border border-gray-800 shadow-sm">DB</div>
+                            <div>
+                                <h2 class="text-base font-bold text-white mb-0.5">DramaBox</h2>
+                                <p class="text-gray-400 text-[10px] font-medium uppercase tracking-wide mb-1.5">STORYMATRIX</p>
+                                <div class="flex items-center gap-1.5 text-[10px] text-gray-300 bg-appbg px-2 py-0.5 rounded w-max border border-bordercolor">
+                                    <i class="fa-solid fa-calendar-days text-primary"></i> 28 April 2026
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end">
+                            <span class="bg-primary/20 text-blue-400 text-[9px] px-2 py-1 rounded font-semibold w-max">Short Drama</span>
+                        </div>
+                    </div>
+                    <div class="bg-appbg py-2.5 px-3 rounded-xl border border-bordercolor/60 text-[11px] text-gray-400 flex items-center gap-2 font-medium">
+                        <i class="fa-solid fa-wand-magic-sparkles text-primary/80"></i> Permanent Bypass Data Anomaly ...
+                    </div>
+                </div>
+
+                <div data-kategori="Short Drama,Streaming" data-date="2026-04-23" data-nama="Melolo" onclick="bukaHalaman('detail-melolo')" class="app-card bg-cardbg rounded-xl p-4 border border-bordercolor cursor-pointer hover:border-primary/50 transition shadow-sm">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex gap-4 items-center">
+                            <div class="w-14 h-14 bg-black rounded-[0.8rem] flex items-center justify-center font-bold text-yellow-400 text-[11px] text-center leading-none border border-gray-800 shadow-sm">ME<br>LO<br>LO</div>
+                            <div>
+                                <h2 class="text-base font-bold text-white mb-0.5">Melolo</h2>
+                                <p class="text-gray-400 text-[10px] font-medium uppercase tracking-wide mb-1.5">POLIGON</p>
+                                <div class="flex items-center gap-1.5 text-[10px] text-gray-300 bg-appbg px-2 py-0.5 rounded w-max border border-bordercolor">
+                                    <i class="fa-solid fa-calendar-days text-primary"></i> 23 April 2026
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end">
+                            <span class="bg-primary/20 text-blue-400 text-[9px] px-2 py-1 rounded font-semibold w-max">Short Drama</span>
+                        </div>
+                    </div>
+                    <div class="bg-appbg py-2.5 px-3 rounded-xl border border-bordercolor/60 text-[11px] text-gray-400 flex items-center gap-2 font-medium">
+                        <i class="fa-solid fa-wand-magic-sparkles text-primary/80"></i> Vip Premium & Tanpa Iklan ...
+                    </div>
+                </div>
+
+                <div data-kategori="Streaming,Movie/Series" data-date="2026-03-08" data-nama="HiTV" onclick="bukaHalaman('detail-hitv')" class="app-card bg-cardbg rounded-xl p-4 border border-bordercolor cursor-pointer hover:border-primary/50 transition shadow-sm">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex gap-4 items-center">
+                            <div class="w-14 h-14 bg-white rounded-[0.8rem] flex items-center justify-center font-bold text-pink-500 text-lg text-center leading-none border border-gray-300 shadow-sm">HITV</div>
+                            <div>
+                                <h2 class="text-base font-bold text-white mb-0.5">HiTV</h2>
+                                <p class="text-gray-400 text-[10px] font-medium uppercase tracking-wide mb-1.5">Super drama world</p>
+                                <div class="flex items-center gap-1.5 text-[10px] text-gray-300 bg-appbg px-2 py-0.5 rounded w-max border border-bordercolor">
+                                    <i class="fa-solid fa-calendar-days text-primary"></i> 08 Maret 2026
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end">
+                            <span class="bg-primary/20 text-blue-400 text-[9px] px-2 py-1 rounded font-semibold w-max">Streaming</span>
+                        </div>
+                    </div>
+                    <div class="bg-appbg py-2.5 px-3 rounded-xl border border-bordercolor/60 text-[11px] text-gray-400 flex items-center gap-2 font-medium">
+                        <i class="fa-solid fa-wand-magic-sparkles text-primary/80"></i> VIP Lifetime & Tanpa Iklan ...
+                    </div>
+                </div>
+
+            </div>
+        </main>
+        
+        <footer class="bg-cardbg border-t border-bordercolor mt-auto w-full py-10 px-4">
+            <div class="flex items-center justify-center gap-2 mb-3">
+                <i class="fa-brands fa-android text-gray-300 text-2xl"></i>
+                <span class="font-bold text-xl text-gray-300 tracking-tight">Modding Archive</span>
+            </div>
+            <p class="text-[11px] text-gray-500 max-w-sm mx-auto leading-relaxed text-center font-medium">
+                © 2026 Modding Archive Store. Platform modifikasi gratis, anti shortlink & malware.
+            </p>
+        </footer>
+    </div>
+
+    <div id="detail-bittv" class="page-section flex flex-col min-h-screen" style="display: none;">
+        <main class="max-w-md mx-auto relative flex-1 w-full pb-6">
+            <div class="sticky top-[60px] bg-appbg/90 backdrop-blur-md z-20 pb-2 pt-2">
+                <button onclick="bukaHalaman('beranda')" class="px-5 py-3 flex items-center gap-3 text-gray-400 hover:text-white font-medium text-sm transition w-full">
+                    <i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda
+                </button>
+            </div>
+
+            <div class="mx-4 mt-2 mb-8 bg-cardbg border border-bordercolor rounded-[1.5rem] p-5 shadow-sm flex flex-col gap-6">
+                <div>
+                    <div class="w-20 h-20 bg-blue-600 rounded-2xl flex items-center justify-center font-bold text-white text-3xl leading-none mb-3 border border-gray-800 shadow-md">BT</div>
+                    <h1 class="text-2xl font-bold text-white mb-1 tracking-tight">BitTV</h1>
+                    <p class="text-primary text-[11px] font-bold uppercase tracking-wider mb-4">ONLINE TV</p>
+                    
+                    <div class="flex gap-2 flex-wrap">
+                        <button type="button" onclick="bukaHalaman('beranda'); ubahKategori('Televisi')" class="relative z-30 bg-searchbg border border-bordercolor text-gray-300 text-[10px] px-3.5 py-1.5 rounded-full font-semibold cursor-pointer hover:text-white transition select-none active:scale-95">Televisi</button>
+                        <button type="button" onclick="bukaHalaman('beranda'); ubahKategori('Entertainment')" class="relative z-30 bg-searchbg border border-bordercolor text-gray-300 text-[10px] px-3.5 py-1.5 rounded-full font-semibold cursor-pointer hover:text-white transition select-none active:scale-95">Entertainment</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-solid fa-calendar-day text-primary w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Di Update Pada</p><p class="text-[11px] font-bold text-white mt-0.5">21 April 2026</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-brands fa-android text-green-500 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">OS Minimum</p><p class="text-[11px] font-bold text-white mt-0.5">Android 7.0+</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-solid fa-microchip text-gray-400 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Arsitektur</p><p class="text-[11px] font-bold text-white mt-0.5">armv7 & arm64</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-solid fa-circle-info text-gray-400 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Versi</p><p class="text-[11px] font-bold text-white mt-0.5">2.1.6-zenith</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-regular fa-file-zipper text-gray-400 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Ukuran</p><p class="text-[11px] font-bold text-white mt-0.5">23,51 MB</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center overflow-hidden">
+                        <i class="fa-brands fa-google-play text-gray-400 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Package</p><p class="text-[10px] font-bold text-white truncate w-[75px] mt-0.5">com.live_stre...</p></div>
+                    </div>
+                </div>
+
+                <div class="bg-appbg rounded-2xl p-5 border border-bordercolor">
+                    <div class="flex items-center gap-2 mb-3">
+                        <i class="fa-solid fa-wand-magic-sparkles text-primary"></i>
+                        <h2 class="font-bold text-sm text-white">Fitur MOD:</h2>
+                    </div>
+                    <ul class="list-disc pl-5 text-xs text-gray-300 space-y-2.5 font-medium marker:text-gray-500">
+                        <li class="pl-1">Tanpa Iklan</li>
+                        <li class="pl-1">Bypass Dialog Iklan</li>
+                        <div id="more-mod-bittv" style="display: none;" class="space-y-2.5 pt-2">
+                            <li class="pl-1">Menghapus Layout Donasi</li>
+                        </div>
+                    </ul>
+                    <button type="button" onclick="toggleMod('bittv')" id="btn-mod-bittv" class="w-full mt-5 bg-searchbg border border-bordercolor/50 text-gray-300 text-[10px] py-2.5 rounded-lg font-semibold hover:text-white transition flex items-center justify-center gap-1 shadow-sm select-none active:scale-95">
+                        Tampilkan Semua Fitur Mod <i class="fa-solid fa-chevron-down text-[9px]"></i>
+                    </button>
+                </div>
+
+                <div>
+                    <a href="#" class="w-full bg-primary hover:bg-blue-600 active:scale-95 text-white text-center font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 shadow-md text-sm transition-all select-none">
+                        <i class="fa-solid fa-download"></i> Download Mod APK
+                    </a>
+                </div>
+
+                <div>
+                    <h2 class="text-sm font-bold mb-3 text-white flex items-center gap-2"><i class="fa-regular fa-image text-gray-400"></i> Tangkapan Layar</h2>
+                    <div class="flex gap-3 overflow-x-auto hide-scroll pb-2">
+                        <div class="w-[120px] h-[240px] flex-shrink-0 bg-appbg border border-bordercolor rounded-xl flex items-center justify-center text-xs text-gray-600 shadow-sm overflow-hidden"><span class="opacity-50">Gambar 1</span></div>
+                        <div class="w-[120px] h-[240px] flex-shrink-0 bg-appbg border border-bordercolor rounded-xl flex items-center justify-center text-xs text-gray-600 shadow-sm overflow-hidden"><span class="opacity-50">Gambar 2</span></div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-sm font-bold mb-2 text-white flex items-center gap-2"><i class="fa-solid fa-bars-staggered text-primary"></i> Deskripsi Aplikasi</h2>
+                    <div id="desc-short-bittv">
+                        <p class="text-xs text-gray-400 leading-relaxed font-normal mb-1.5">Tonton berbagai channel televisi dan tayangan entertainment favorit kamu secara langsung dari perangkat...</p>
+                        <button type="button" onclick="toggleDeskripsi('bittv')" class="text-primary text-[11px] font-semibold flex items-center gap-1 hover:underline select-none">Baca Selengkapnya <i class="fa-solid fa-chevron-down text-[9px]"></i></button>
+                    </div>
+                    <div id="desc-full-bittv" style="display: none;">
+                        <p class="text-xs text-gray-400 leading-relaxed font-normal mb-1.5">Tonton berbagai channel televisi dan tayangan entertainment favorit kamu secara langsung dari perangkat Android. Dengan aplikasi versi modifikasi ini, kamu akan terbebas dari iklan, tidak ada lagi dialog iklan yang mengganggu, serta layout donasi yang sudah dibersihkan demi kenyamanan menonton yang maksimal.</p>
+                        <button type="button" onclick="toggleDeskripsi('bittv')" class="text-primary text-[11px] font-semibold flex items-center gap-1 hover:underline select-none">Tutup Selengkapnya <i class="fa-solid fa-chevron-up text-[9px]"></i></button>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <footer class="bg-cardbg border-t border-bordercolor mt-auto w-full py-10 px-4">
+            <div class="flex items-center justify-center gap-2 mb-3">
+                <i class="fa-brands fa-android text-gray-300 text-2xl"></i>
+                <span class="font-bold text-xl text-gray-300 tracking-tight">Modding Archive</span>
+            </div>
+            <p class="text-[11px] text-gray-500 max-w-sm mx-auto leading-relaxed text-center font-medium">
+                © 2026 Modding Archive Store. Platform modifikasi gratis, anti shortlink & malware.
+            </p>
+        </footer>
+    </div>
+
+    <div id="detail-melolo" class="page-section flex flex-col min-h-screen" style="display: none;">
+        <main class="max-w-md mx-auto relative flex-1 w-full pb-6">
+            <div class="sticky top-[60px] bg-appbg/90 backdrop-blur-md z-20 pb-2 pt-2">
+                <button onclick="bukaHalaman('beranda')" class="px-5 py-3 flex items-center gap-3 text-gray-400 hover:text-white font-medium text-sm transition w-full">
+                    <i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda
+                </button>
+            </div>
+
+            <div class="mx-4 mt-2 mb-8 bg-cardbg border border-bordercolor rounded-[1.5rem] p-5 shadow-sm flex flex-col gap-6">
+                <div>
+                    <div class="w-20 h-20 bg-black rounded-2xl flex items-center justify-center font-bold text-yellow-400 text-2xl leading-none mb-3 border border-gray-800 shadow-md">ME<br>LO<br>LO</div>
+                    <h1 class="text-2xl font-bold text-white mb-1 tracking-tight">Melolo</h1>
+                    <p class="text-primary text-[11px] font-bold uppercase tracking-wider mb-4">POLIGON</p>
+                    
+                    <div class="flex gap-2 flex-wrap">
+                        <button type="button" onclick="bukaHalaman('beranda'); ubahKategori('Short Drama')" class="relative z-30 bg-searchbg border border-bordercolor text-gray-300 text-[10px] px-3.5 py-1.5 rounded-full font-semibold cursor-pointer hover:text-white transition select-none active:scale-95">Short Drama</button>
+                        <button type="button" onclick="bukaHalaman('beranda'); ubahKategori('Streaming')" class="relative z-30 bg-searchbg border border-bordercolor text-gray-300 text-[10px] px-3.5 py-1.5 rounded-full font-semibold cursor-pointer hover:text-white transition select-none active:scale-95">Streaming</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-solid fa-calendar-day text-primary w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Di Update Pada</p><p class="text-[11px] font-bold text-white mt-0.5">23 April 2026</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-brands fa-android text-green-500 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">OS Minimum</p><p class="text-[11px] font-bold text-white mt-0.5">Android 7.0+</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-solid fa-microchip text-gray-400 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Arsitektur</p><p class="text-[11px] font-bold text-white mt-0.5">armv7 & arm64</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-solid fa-circle-info text-gray-400 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Versi</p><p class="text-[11px] font-bold text-white mt-0.5">5.2.6-52619</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-regular fa-file-zipper text-gray-400 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Ukuran</p><p class="text-[11px] font-bold text-white mt-0.5">86,75 MB</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center overflow-hidden">
+                        <i class="fa-brands fa-google-play text-gray-400 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Package</p><p class="text-[10px] font-bold text-white truncate w-[75px] mt-0.5">com.worlddanc...</p></div>
+                    </div>
+                </div>
+
+                <div class="bg-appbg rounded-2xl p-5 border border-bordercolor">
+                    <div class="flex items-center gap-2 mb-3">
+                        <i class="fa-solid fa-wand-magic-sparkles text-primary"></i>
+                        <h2 class="font-bold text-sm text-white">Fitur MOD:</h2>
+                    </div>
+                    <ul class="list-disc pl-5 text-xs text-gray-300 space-y-2.5 font-medium marker:text-gray-500">
+                        <li class="pl-1">Vip Premium & Tanpa Iklan</li>
+                        <li class="pl-1">Unlock All Episode</li>
+                        <div id="more-mod-melolo" style="display: none;" class="space-y-2.5 pt-2">
+                            <li class="pl-1">Bypass Larangan Screenshot/Record</li>
+                            <li class="pl-1">Optimized Code & Resources</li>
+                        </div>
+                    </ul>
+                    <button type="button" onclick="toggleMod('melolo')" id="btn-mod-melolo" class="w-full mt-5 bg-searchbg border border-bordercolor/50 text-gray-300 text-[10px] py-2.5 rounded-lg font-semibold hover:text-white transition flex items-center justify-center gap-1 shadow-sm select-none active:scale-95">
+                        Tampilkan Semua Fitur Mod <i class="fa-solid fa-chevron-down text-[9px]"></i>
+                    </button>
+                </div>
+
+                <div>
+                    <a href="#" class="w-full bg-primary hover:bg-blue-600 active:scale-95 text-white text-center font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 shadow-md text-sm transition-all select-none">
+                        <i class="fa-solid fa-download"></i> Download Mod APK
+                    </a>
+                </div>
+
+                <div>
+                    <h2 class="text-sm font-bold mb-3 text-white flex items-center gap-2"><i class="fa-regular fa-image text-gray-400"></i> Tangkapan Layar</h2>
+                    <div class="flex gap-3 overflow-x-auto hide-scroll pb-2">
+                        <div class="w-[120px] h-[240px] flex-shrink-0 bg-appbg border border-bordercolor rounded-xl flex items-center justify-center text-xs text-gray-600 shadow-sm overflow-hidden"><span class="opacity-50">Screenshot 1</span></div>
+                        <div class="w-[120px] h-[240px] flex-shrink-0 bg-appbg border border-bordercolor rounded-xl flex items-center justify-center text-xs text-gray-600 shadow-sm overflow-hidden"><span class="opacity-50">Screenshot 2</span></div>
+                        <div class="w-[120px] h-[240px] flex-shrink-0 bg-appbg border border-bordercolor rounded-xl flex items-center justify-center text-xs text-gray-600 shadow-sm overflow-hidden"><span class="opacity-50">Screenshot 3</span></div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-sm font-bold mb-2 text-white flex items-center gap-2"><i class="fa-solid fa-bars-staggered text-primary"></i> Deskripsi Aplikasi</h2>
+                    <div id="desc-short-melolo">
+                        <p class="text-xs text-gray-400 leading-relaxed font-normal mb-1.5">Nikmati Beragam Drama Pendek di Melolo secara Gratis, dengan Tema Romansa, Miliarder, Balas Dendam, dan Fantasi untuk...</p>
+                        <button type="button" onclick="toggleDeskripsi('melolo')" class="text-primary text-[11px] font-semibold flex items-center gap-1 hover:underline select-none">Baca Selengkapnya <i class="fa-solid fa-chevron-down text-[9px]"></i></button>
+                    </div>
+                    <div id="desc-full-melolo" style="display: none;">
+                        <p class="text-xs text-gray-400 leading-relaxed font-normal mb-1.5">Nikmati Beragam Drama Pendek di Melolo secara Gratis, dengan Tema Romansa, Miliarder, Balas Dendam, dan Fantasi untuk Menghiburmu. Melolo punya banyak drama pendek terbaru! Apa pun seleramu, semuanya ada di sini. Ayo gabung dengan Melolo dan nikmati keseruannya bersama subtitle bahasa Indonesia yang rapi!</p>
+                        <button type="button" onclick="toggleDeskripsi('melolo')" class="text-primary text-[11px] font-semibold flex items-center gap-1 hover:underline select-none">Tutup Selengkapnya <i class="fa-solid fa-chevron-up text-[9px]"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-5 pb-4">
+                <h2 class="text-lg font-bold text-white mb-4">Aplikasi Sejenis</h2>
+                
+                <div onclick="bukaHalaman('detail-goodshort')" class="bg-cardbg rounded-xl p-4 border border-bordercolor cursor-pointer hover:border-primary/50 transition mb-3 shadow-sm select-none active:scale-95">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex gap-4 items-center">
+                            <div class="w-14 h-14 bg-red-600 rounded-[0.8rem] flex items-center justify-center font-bold text-white text-xl border border-gray-800 shadow-sm">GS</div>
+                            <div>
+                                <h2 class="text-base font-bold text-white mb-0.5">GoodShort</h2>
+                                <p class="text-gray-400 text-[10px] font-medium uppercase tracking-wide mb-1.5">GOODSHORT TEAM</p>
+                                <div class="flex items-center gap-1.5 text-[10px] text-gray-300 bg-appbg px-2 py-0.5 rounded w-max border border-bordercolor">
+                                    <i class="fa-solid fa-calendar-days text-primary"></i> 21 April 2026
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end">
+                            <span class="bg-primary/20 text-blue-400 text-[9px] px-2 py-1 rounded font-semibold w-max">Short Drama</span>
+                        </div>
+                    </div>
+                    <div class="bg-appbg py-2.5 px-3 rounded-xl border border-bordercolor/60 text-[11px] text-gray-400 flex items-center gap-2 font-medium">
+                        <i class="fa-solid fa-wand-magic-sparkles text-primary/80"></i> Premium Content Unlocked ...
+                    </div>
+                </div>
+
+                <div onclick="bukaHalaman('detail-dramabox')" class="bg-cardbg rounded-xl p-4 border border-bordercolor cursor-pointer hover:border-primary/50 transition mb-3 shadow-sm select-none active:scale-95">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex gap-4 items-center">
+                            <div class="w-14 h-14 bg-purple-900 rounded-[0.8rem] flex items-center justify-center font-bold text-white text-xl border border-gray-800 shadow-sm">DB</div>
+                            <div>
+                                <h2 class="text-base font-bold text-white mb-0.5">DramaBox</h2>
+                                <p class="text-gray-400 text-[10px] font-medium uppercase tracking-wide mb-1.5">STORYMATRIX</p>
+                                <div class="flex items-center gap-1.5 text-[10px] text-gray-300 bg-appbg px-2 py-0.5 rounded w-max border border-bordercolor">
+                                    <i class="fa-solid fa-calendar-days text-primary"></i> 28 April 2026
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end">
+                            <span class="bg-primary/20 text-blue-400 text-[9px] px-2 py-1 rounded font-semibold w-max">Short Drama</span>
+                        </div>
+                    </div>
+                    <div class="bg-appbg py-2.5 px-3 rounded-xl border border-bordercolor/60 text-[11px] text-gray-400 flex items-center gap-2 font-medium">
+                        <i class="fa-solid fa-wand-magic-sparkles text-primary/80"></i> Permanent Bypass Data Anomaly ...
+                    </div>
+                </div>
+
+                <div onclick="bukaHalaman('detail-hitv')" class="bg-cardbg rounded-xl p-4 border border-bordercolor cursor-pointer hover:border-primary/50 transition shadow-sm select-none active:scale-95">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex gap-4 items-center">
+                            <div class="w-14 h-14 bg-white rounded-[0.8rem] flex items-center justify-center font-bold text-pink-500 text-lg border border-gray-300 shadow-sm">HITV</div>
+                            <div>
+                                <h2 class="text-base font-bold text-white mb-0.5">HiTV</h2>
+                                <p class="text-gray-400 text-[10px] font-medium uppercase tracking-wide mb-1.5">Super drama world</p>
+                                <div class="flex items-center gap-1.5 text-[10px] text-gray-300 bg-appbg px-2 py-0.5 rounded w-max border border-bordercolor">
+                                    <i class="fa-solid fa-calendar-days text-primary"></i> 08 Maret 2026
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end">
+                            <span class="bg-primary/20 text-blue-400 text-[9px] px-2 py-1 rounded font-semibold w-max">Streaming</span>
+                        </div>
+                    </div>
+                    <div class="bg-appbg py-2.5 px-3 rounded-xl border border-bordercolor/60 text-[11px] text-gray-400 flex items-center gap-2 font-medium">
+                        <i class="fa-solid fa-wand-magic-sparkles text-primary/80"></i> VIP Lifetime & Tanpa Iklan ...
+                    </div>
+                </div>
+
+            </div>
+        </main>
+        
+        <footer class="bg-cardbg border-t border-bordercolor mt-auto w-full py-10 px-4">
+            <div class="flex items-center justify-center gap-2 mb-3">
+                <i class="fa-brands fa-android text-gray-300 text-2xl"></i>
+                <span class="font-bold text-xl text-gray-300 tracking-tight">Modding Archive</span>
+            </div>
+            <p class="text-[11px] text-gray-500 max-w-sm mx-auto leading-relaxed text-center font-medium">
+                © 2026 Modding Archive Store. Platform modifikasi gratis, anti shortlink & malware.
+            </p>
+        </footer>
+    </div>
+
+    <div id="detail-dramabox" class="page-section flex flex-col min-h-screen" style="display: none;">
+        <main class="max-w-md mx-auto relative flex-1 w-full pb-6">
+            <div class="sticky top-[60px] bg-appbg/90 backdrop-blur-md z-20 pb-2 pt-2">
+                <button onclick="bukaHalaman('beranda')" class="px-5 py-3 flex items-center gap-3 text-gray-400 hover:text-white font-medium text-sm transition w-full">
+                    <i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda
+                </button>
+            </div>
+
+            <div class="mx-4 mt-2 mb-8 bg-cardbg border border-bordercolor rounded-[1.5rem] p-5 shadow-sm flex flex-col gap-6">
+                <div>
+                    <div class="w-20 h-20 bg-purple-900 rounded-2xl flex items-center justify-center font-bold text-white text-3xl leading-none mb-3 border border-gray-800 shadow-md">DB</div>
+                    <h1 class="text-2xl font-bold text-white mb-1 tracking-tight">DramaBox</h1>
+                    <p class="text-primary text-[11px] font-bold uppercase tracking-wider mb-4">STORYMATRIX</p>
+                    <div class="flex gap-2 flex-wrap">
+                        <button type="button" onclick="bukaHalaman('beranda'); ubahKategori('Short Drama')" class="relative z-30 bg-searchbg border border-bordercolor text-gray-300 text-[10px] px-3.5 py-1.5 rounded-full font-semibold cursor-pointer hover:text-white transition select-none active:scale-95">Short Drama</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-solid fa-calendar-day text-primary w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Di Update Pada</p><p class="text-[11px] font-bold text-white mt-0.5">28 April 2026</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-brands fa-android text-green-500 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">OS Minimum</p><p class="text-[11px] font-bold text-white mt-0.5">Android 5.0+</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-solid fa-microchip text-gray-400 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Arsitektur</p><p class="text-[11px] font-bold text-white mt-0.5">armv7 & arm64</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-solid fa-circle-info text-gray-400 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Versi</p><p class="text-[11px] font-bold text-white mt-0.5">5.8.1</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-regular fa-file-zipper text-gray-400 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Ukuran</p><p class="text-[11px] font-bold text-white mt-0.5">45.2 MB</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center overflow-hidden">
+                        <i class="fa-brands fa-google-play text-gray-400 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Package</p><p class="text-[10px] font-bold text-white truncate w-[75px] mt-0.5">com.storymat...</p></div>
+                    </div>
+                </div>
+
+                <div class="bg-appbg rounded-2xl p-5 border border-bordercolor">
+                    <div class="flex items-center gap-2 mb-3">
+                        <i class="fa-solid fa-bug-slash text-primary"></i>
+                        <h2 class="font-bold text-sm text-white">Fitur MOD:</h2>
+                    </div>
+                    <ul class="list-disc pl-5 text-xs text-gray-300 space-y-2.5 font-medium marker:text-gray-500">
+                        <li class="pl-1">Permanent Bypass Data Anomaly</li>
+                        <li class="pl-1">Tested & Aman di berbagai device CPU</li>
+                        <div id="more-mod-dramabox" style="display: none;" class="space-y-2.5 pt-2">
+                            <li class="pl-1">Optimalisasi performa aplikasi</li>
+                        </div>
+                    </ul>
+                    <button type="button" onclick="toggleMod('dramabox')" id="btn-mod-dramabox" class="w-full mt-5 bg-searchbg border border-bordercolor/50 text-gray-300 text-[10px] py-2.5 rounded-lg font-semibold hover:text-white transition flex items-center justify-center gap-1 shadow-sm select-none active:scale-95">
+                        Tampilkan Semua Fitur Mod <i class="fa-solid fa-chevron-down text-[9px]"></i>
+                    </button>
+                </div>
+
+                <div>
+                    <a href="#" class="w-full bg-primary hover:bg-blue-600 active:scale-95 text-white text-center font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 shadow-md text-sm transition-all select-none">
+                        <i class="fa-solid fa-download"></i> Download Mod APK
+                    </a>
+                </div>
+
+                <div>
+                    <h2 class="text-sm font-bold mb-3 text-white flex items-center gap-2"><i class="fa-regular fa-image text-gray-400"></i> Tangkapan Layar</h2>
+                    <div class="flex gap-3 overflow-x-auto hide-scroll pb-2">
+                        <div class="w-[120px] h-[240px] flex-shrink-0 bg-appbg border border-bordercolor rounded-xl flex items-center justify-center text-xs text-gray-600 shadow-sm overflow-hidden"><span class="opacity-50">Gambar 1</span></div>
+                        <div class="w-[120px] h-[240px] flex-shrink-0 bg-appbg border border-bordercolor rounded-xl flex items-center justify-center text-xs text-gray-600 shadow-sm overflow-hidden"><span class="opacity-50">Gambar 2</span></div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-sm font-bold mb-2 text-white flex items-center gap-2"><i class="fa-solid fa-bars-staggered text-primary"></i> Deskripsi Aplikasi</h2>
+                    <div id="desc-short-dramabox">
+                        <p class="text-xs text-gray-400 leading-relaxed font-normal mb-1.5">Tonton film pendek eksklusif, serial drama, dan berbagai konten hiburan berkualitas di DramaBox. Temukan berbagai genre...</p>
+                        <button type="button" onclick="toggleDeskripsi('dramabox')" class="text-primary text-[11px] font-semibold flex items-center gap-1 hover:underline select-none">Baca Selengkapnya <i class="fa-solid fa-chevron-down text-[9px]"></i></button>
+                    </div>
+                    <div id="desc-full-dramabox" style="display: none;">
+                        <p class="text-xs text-gray-400 leading-relaxed font-normal mb-1.5">Tonton film pendek eksklusif, serial drama, dan berbagai konten hiburan berkualitas di DramaBox. Temukan berbagai genre populer seperti romantis, fantasi, hingga misteri. Aplikasi ini berisi perbaikan khusus untuk melewati error data anomaly dengan mudah.</p>
+                        <button type="button" onclick="toggleDeskripsi('dramabox')" class="text-primary text-[11px] font-semibold flex items-center gap-1 hover:underline select-none">Tutup Selengkapnya <i class="fa-solid fa-chevron-up text-[9px]"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-5 pb-4">
+                <h2 class="text-lg font-bold text-white mb-4">Aplikasi Sejenis</h2>
+                
+                <div onclick="bukaHalaman('detail-goodshort')" class="bg-cardbg rounded-xl p-4 border border-bordercolor cursor-pointer hover:border-primary/50 transition mb-3 shadow-sm select-none active:scale-95">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex gap-4 items-center">
+                            <div class="w-14 h-14 bg-red-600 rounded-[0.8rem] flex items-center justify-center font-bold text-white text-xl border border-gray-800 shadow-sm">GS</div>
+                            <div>
+                                <h2 class="text-base font-bold text-white mb-0.5">GoodShort</h2>
+                                <p class="text-gray-400 text-[10px] font-medium uppercase tracking-wide mb-1.5">GOODSHORT TEAM</p>
+                                <div class="flex items-center gap-1.5 text-[10px] text-gray-300 bg-appbg px-2 py-0.5 rounded w-max border border-bordercolor">
+                                    <i class="fa-solid fa-calendar-days text-primary"></i> 21 April 2026
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end">
+                            <span class="bg-primary/20 text-blue-400 text-[9px] px-2 py-1 rounded font-semibold w-max">Short Drama</span>
+                        </div>
+                    </div>
+                    <div class="bg-appbg py-2.5 px-3 rounded-xl border border-bordercolor/60 text-[11px] text-gray-400 flex items-center gap-2 font-medium">
+                        <i class="fa-solid fa-wand-magic-sparkles text-primary/80"></i> Premium Content Unlocked ...
+                    </div>
+                </div>
+
+                <div onclick="bukaHalaman('detail-melolo')" class="bg-cardbg rounded-xl p-4 border border-bordercolor cursor-pointer hover:border-primary/50 transition shadow-sm select-none active:scale-95">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex gap-4 items-center">
+                            <div class="w-14 h-14 bg-black rounded-[0.8rem] flex items-center justify-center font-bold text-yellow-400 text-[11px] text-center leading-none border border-gray-800 shadow-sm">ME<br>LO<br>LO</div>
+                            <div>
+                                <h2 class="text-base font-bold text-white mb-0.5">Melolo</h2>
+                                <p class="text-gray-400 text-[10px] font-medium uppercase tracking-wide mb-1.5">POLIGON</p>
+                                <div class="flex items-center gap-1.5 text-[10px] text-gray-300 bg-appbg px-2 py-0.5 rounded w-max border border-bordercolor">
+                                    <i class="fa-solid fa-calendar-days text-primary"></i> 23 April 2026
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end">
+                            <span class="bg-primary/20 text-blue-400 text-[9px] px-2 py-1 rounded font-semibold w-max">Short Drama</span>
+                        </div>
+                    </div>
+                    <div class="bg-appbg py-2.5 px-3 rounded-xl border border-bordercolor/60 text-[11px] text-gray-400 flex items-center gap-2 font-medium">
+                        <i class="fa-solid fa-wand-magic-sparkles text-primary/80"></i> Vip Premium & Tanpa Iklan ...
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <footer class="bg-cardbg border-t border-bordercolor mt-auto w-full py-10 px-4">
+            <div class="flex items-center justify-center gap-2 mb-3">
+                <i class="fa-brands fa-android text-gray-300 text-2xl"></i>
+                <span class="font-bold text-xl text-gray-300 tracking-tight">Modding Archive</span>
+            </div>
+            <p class="text-[11px] text-gray-500 max-w-sm mx-auto leading-relaxed text-center font-medium">
+                © 2026 Modding Archive Store. Platform modifikasi gratis, anti shortlink & malware.
+            </p>
+        </footer>
+    </div>
+
+    <div id="detail-goodshort" class="page-section flex flex-col min-h-screen" style="display: none;">
+        <main class="max-w-md mx-auto relative flex-1 w-full pb-6">
+            <div class="sticky top-[60px] bg-appbg/90 backdrop-blur-md z-20 pb-2 pt-2">
+                <button onclick="bukaHalaman('beranda')" class="px-5 py-3 flex items-center gap-3 text-gray-400 hover:text-white font-medium text-sm transition w-full">
+                    <i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda
+                </button>
+            </div>
+
+            <div class="mx-4 mt-2 mb-8 bg-cardbg border border-bordercolor rounded-[1.5rem] p-5 shadow-sm flex flex-col gap-6">
+                <div>
+                    <div class="w-20 h-20 bg-red-600 rounded-2xl flex items-center justify-center font-bold text-white text-3xl leading-none mb-3 border border-gray-800 shadow-md">GS</div>
+                    <h1 class="text-2xl font-bold text-white mb-1 tracking-tight">GoodShort</h1>
+                    <p class="text-primary text-[11px] font-bold uppercase tracking-wider mb-4">GOODSHORT TEAM</p>
+                    <div class="flex gap-2 flex-wrap">
+                        <button type="button" onclick="bukaHalaman('beranda'); ubahKategori('Short Drama')" class="relative z-30 bg-searchbg border border-bordercolor text-gray-300 text-[10px] px-3.5 py-1.5 rounded-full font-semibold cursor-pointer hover:text-white transition select-none active:scale-95">Short Drama</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-solid fa-calendar-day text-primary w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Di Update Pada</p><p class="text-[11px] font-bold text-white mt-0.5">21 April 2026</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-brands fa-android text-green-500 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">OS Minimum</p><p class="text-[11px] font-bold text-white mt-0.5">Android 6.0+</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-solid fa-microchip text-gray-400 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Arsitektur</p><p class="text-[11px] font-bold text-white mt-0.5">armv7 & arm64</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-solid fa-circle-info text-gray-400 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Versi</p><p class="text-[11px] font-bold text-white mt-0.5">2.9.4.2094</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-regular fa-file-zipper text-gray-400 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Ukuran</p><p class="text-[11px] font-bold text-white mt-0.5">55,0 MB</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center overflow-hidden">
+                        <i class="fa-brands fa-google-play text-gray-400 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Package</p><p class="text-[10px] font-bold text-white truncate w-[75px] mt-0.5">com.goodshor...</p></div>
+                    </div>
+                </div>
+
+                <div class="bg-appbg rounded-2xl p-5 border border-bordercolor">
+                    <div class="flex items-center gap-2 mb-3">
+                        <i class="fa-solid fa-wand-magic-sparkles text-primary"></i>
+                        <h2 class="font-bold text-sm text-white">Fitur MOD:</h2>
+                    </div>
+                    <ul class="list-disc pl-5 text-xs text-gray-300 space-y-2.5 font-medium marker:text-gray-500">
+                        <li class="pl-1">Premium Content Unlocked</li>
+                        <li class="pl-1">Ad-Free Experience</li>
+                        <div id="more-mod-goodshort" style="display: none;" class="space-y-2.5 pt-2">
+                            <li class="pl-1">VIP Features Active</li>
+                        </div>
+                    </ul>
+                    <button type="button" onclick="toggleMod('goodshort')" id="btn-mod-goodshort" class="w-full mt-5 bg-searchbg border border-bordercolor/50 text-gray-300 text-[10px] py-2.5 rounded-lg font-semibold hover:text-white transition flex items-center justify-center gap-1 shadow-sm select-none active:scale-95">
+                        Tampilkan Semua Fitur Mod <i class="fa-solid fa-chevron-down text-[9px]"></i>
+                    </button>
+                </div>
+
+                <div>
+                    <a href="#" class="w-full bg-primary hover:bg-blue-600 active:scale-95 text-white text-center font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 shadow-md text-sm transition-all select-none">
+                        <i class="fa-solid fa-download"></i> Download Mod APK
+                    </a>
+                </div>
+
+                <div>
+                    <h2 class="text-sm font-bold mb-3 text-white flex items-center gap-2"><i class="fa-regular fa-image text-gray-400"></i> Tangkapan Layar</h2>
+                    <div class="flex gap-3 overflow-x-auto hide-scroll pb-2">
+                        <div class="w-[120px] h-[240px] flex-shrink-0 bg-appbg border border-bordercolor rounded-xl flex items-center justify-center text-xs text-gray-600 shadow-sm overflow-hidden"><span class="opacity-50">Gambar 1</span></div>
+                        <div class="w-[120px] h-[240px] flex-shrink-0 bg-appbg border border-bordercolor rounded-xl flex items-center justify-center text-xs text-gray-600 shadow-sm overflow-hidden"><span class="opacity-50">Gambar 2</span></div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-sm font-bold mb-2 text-white flex items-center gap-2"><i class="fa-solid fa-bars-staggered text-primary"></i> Deskripsi Aplikasi</h2>
+                    <div id="desc-short-goodshort">
+                        <p class="text-xs text-gray-400 leading-relaxed font-normal mb-1.5">GoodShort menyediakan ribuan mini seri dan short drama menarik dari seluruh dunia dengan berbagai genre. Tonton...</p>
+                        <button type="button" onclick="toggleDeskripsi('goodshort')" class="text-primary text-[11px] font-semibold flex items-center gap-1 hover:underline select-none">Baca Selengkapnya <i class="fa-solid fa-chevron-down text-[9px]"></i></button>
+                    </div>
+                    <div id="desc-full-goodshort" style="display: none;">
+                        <p class="text-xs text-gray-400 leading-relaxed font-normal mb-1.5">GoodShort menyediakan ribuan mini seri dan short drama menarik dari seluruh dunia dengan berbagai genre. Tonton koleksi eksklusif dengan pengalaman bebas iklan dan akses premium terbuka sepenuhnya di versi modifikasi ini.</p>
+                        <button type="button" onclick="toggleDeskripsi('goodshort')" class="text-primary text-[11px] font-semibold flex items-center gap-1 hover:underline select-none">Tutup Selengkapnya <i class="fa-solid fa-chevron-up text-[9px]"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-5 pb-4">
+                <h2 class="text-lg font-bold text-white mb-4">Aplikasi Sejenis</h2>
+                
+                <div onclick="bukaHalaman('detail-dramabox')" class="bg-cardbg rounded-xl p-4 border border-bordercolor cursor-pointer hover:border-primary/50 transition mb-3 shadow-sm select-none active:scale-95">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex gap-4 items-center">
+                            <div class="w-14 h-14 bg-purple-900 rounded-[0.8rem] flex items-center justify-center font-bold text-white text-xl border border-gray-800 shadow-sm">DB</div>
+                            <div>
+                                <h2 class="text-base font-bold text-white mb-0.5">DramaBox</h2>
+                                <p class="text-gray-400 text-[10px] font-medium uppercase tracking-wide mb-1.5">STORYMATRIX</p>
+                                <div class="flex items-center gap-1.5 text-[10px] text-gray-300 bg-appbg px-2 py-0.5 rounded w-max border border-bordercolor">
+                                    <i class="fa-solid fa-calendar-days text-primary"></i> 28 April 2026
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end">
+                            <span class="bg-primary/20 text-blue-400 text-[9px] px-2 py-1 rounded font-semibold w-max">Short Drama</span>
+                        </div>
+                    </div>
+                    <div class="bg-appbg py-2.5 px-3 rounded-xl border border-bordercolor/60 text-[11px] text-gray-400 flex items-center gap-2 font-medium">
+                        <i class="fa-solid fa-wand-magic-sparkles text-primary/80"></i> Permanent Bypass Data Anomaly ...
+                    </div>
+                </div>
+
+                <div onclick="bukaHalaman('detail-melolo')" class="bg-cardbg rounded-xl p-4 border border-bordercolor cursor-pointer hover:border-primary/50 transition shadow-sm select-none active:scale-95">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex gap-4 items-center">
+                            <div class="w-14 h-14 bg-black rounded-[0.8rem] flex items-center justify-center font-bold text-yellow-400 text-[11px] text-center leading-none border border-gray-800 shadow-sm">ME<br>LO<br>LO</div>
+                            <div>
+                                <h2 class="text-base font-bold text-white mb-0.5">Melolo</h2>
+                                <p class="text-gray-400 text-[10px] font-medium uppercase tracking-wide mb-1.5">POLIGON</p>
+                                <div class="flex items-center gap-1.5 text-[10px] text-gray-300 bg-appbg px-2 py-0.5 rounded w-max border border-bordercolor">
+                                    <i class="fa-solid fa-calendar-days text-primary"></i> 23 April 2026
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end">
+                            <span class="bg-primary/20 text-blue-400 text-[9px] px-2 py-1 rounded font-semibold w-max">Short Drama</span>
+                        </div>
+                    </div>
+                    <div class="bg-appbg py-2.5 px-3 rounded-xl border border-bordercolor/60 text-[11px] text-gray-400 flex items-center gap-2 font-medium">
+                        <i class="fa-solid fa-wand-magic-sparkles text-primary/80"></i> Vip Premium & Tanpa Iklan ...
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <footer class="bg-cardbg border-t border-bordercolor mt-auto w-full py-10 px-4">
+            <div class="flex items-center justify-center gap-2 mb-3">
+                <i class="fa-brands fa-android text-gray-300 text-2xl"></i>
+                <span class="font-bold text-xl text-gray-300 tracking-tight">Modding Archive</span>
+            </div>
+            <p class="text-[11px] text-gray-500 max-w-sm mx-auto leading-relaxed text-center font-medium">
+                © 2026 Modding Archive Store. Platform modifikasi gratis, anti shortlink & malware.
+            </p>
+        </footer>
+    </div>
+
+    <div id="detail-hitv" class="page-section flex flex-col min-h-screen" style="display: none;">
+        <main class="max-w-md mx-auto relative flex-1 w-full pb-6">
+            <div class="sticky top-[60px] bg-appbg/90 backdrop-blur-md z-20 pb-2 pt-2">
+                <button onclick="bukaHalaman('beranda')" class="px-5 py-3 flex items-center gap-3 text-gray-400 hover:text-white font-medium text-sm transition w-full">
+                    <i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda
+                </button>
+            </div>
+
+            <div class="mx-4 mt-2 mb-8 bg-cardbg border border-bordercolor rounded-[1.5rem] p-5 shadow-sm flex flex-col gap-6">
+                <div>
+                    <div class="w-20 h-20 bg-white rounded-2xl flex items-center justify-center font-bold text-pink-500 text-2xl leading-none mb-3 border border-gray-300 shadow-md">HITV</div>
+                    <h1 class="text-2xl font-bold text-white mb-1 tracking-tight">HiTV</h1>
+                    <p class="text-primary text-[11px] font-bold uppercase tracking-wider mb-4">Super drama world</p>
+                    
+                    <div class="flex gap-2 flex-wrap">
+                        <button type="button" onclick="bukaHalaman('beranda'); ubahKategori('Streaming')" class="relative z-30 bg-searchbg border border-bordercolor text-gray-300 text-[10px] px-3.5 py-1.5 rounded-full font-semibold cursor-pointer hover:text-white transition select-none active:scale-95">Streaming</button>
+                        <button type="button" onclick="bukaHalaman('beranda'); ubahKategori('Movie/Series')" class="relative z-30 bg-searchbg border border-bordercolor text-gray-300 text-[10px] px-3.5 py-1.5 rounded-full font-semibold cursor-pointer hover:text-white transition select-none active:scale-95">Movie/Series</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-solid fa-calendar-day text-primary w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Di Update Pada</p><p class="text-[11px] font-bold text-white mt-0.5">08 Maret 2026</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-brands fa-android text-green-500 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">OS Minimum</p><p class="text-[11px] font-bold text-white mt-0.5">Android 5.0+</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-solid fa-microchip text-gray-400 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Arsitektur</p><p class="text-[11px] font-bold text-white mt-0.5">armv7 & arm64</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-solid fa-circle-info text-gray-400 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Versi</p><p class="text-[11px] font-bold text-white mt-0.5">3.13.3</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center">
+                        <i class="fa-regular fa-file-zipper text-gray-400 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Ukuran</p><p class="text-[11px] font-bold text-white mt-0.5">40.0 MB</p></div>
+                    </div>
+                    <div class="bg-appbg rounded-xl p-3 border border-bordercolor flex gap-3 items-center overflow-hidden">
+                        <i class="fa-brands fa-google-play text-gray-400 w-4 text-center text-sm"></i>
+                        <div><p class="text-[9px] text-gray-500 font-medium">Package</p><p class="text-[10px] font-bold text-white truncate w-[75px] mt-0.5">com.rheia.pa...</p></div>
+                    </div>
+                </div>
+
+                <div class="bg-appbg rounded-2xl p-5 border border-bordercolor">
+                    <div class="flex items-center gap-2 mb-3">
+                        <i class="fa-solid fa-wand-magic-sparkles text-primary"></i>
+                        <h2 class="font-bold text-sm text-white">Fitur MOD:</h2>
+                    </div>
+                    <ul class="list-disc pl-5 text-xs text-gray-300 space-y-2.5 font-medium marker:text-gray-500">
+                        <li class="pl-1">VIP Lifetime Aktif</li>
+                        <li class="pl-1">Tanpa Iklan (Ad-Free)</li>
+                        <div id="more-mod-hitv" style="display: none;" class="space-y-2.5 pt-2">
+                            <li class="pl-1">Region unlocked</li>
+                        </div>
+                    </ul>
+                    <button type="button" onclick="toggleMod('hitv')" id="btn-mod-hitv" class="w-full mt-5 bg-searchbg border border-bordercolor/50 text-gray-300 text-[10px] py-2.5 rounded-lg font-semibold hover:text-white transition flex items-center justify-center gap-1 shadow-sm select-none active:scale-95">
+                        Tampilkan Semua Fitur Mod <i class="fa-solid fa-chevron-down text-[9px]"></i>
+                    </button>
+                </div>
+
+                <div>
+                    <a href="#" class="w-full bg-primary hover:bg-blue-600 active:scale-95 text-white text-center font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 shadow-md text-sm transition-all select-none">
+                        <i class="fa-solid fa-download"></i> Download Mod APK
+                    </a>
+                </div>
+
+                <div>
+                    <h2 class="text-sm font-bold mb-3 text-white flex items-center gap-2"><i class="fa-regular fa-image text-gray-400"></i> Tangkapan Layar</h2>
+                    <div class="flex gap-3 overflow-x-auto hide-scroll pb-2">
+                        <div class="w-[120px] h-[240px] flex-shrink-0 bg-appbg border border-bordercolor rounded-xl flex items-center justify-center text-xs text-gray-600 shadow-sm overflow-hidden"><span class="opacity-50">Gambar 1</span></div>
+                        <div class="w-[120px] h-[240px] flex-shrink-0 bg-appbg border border-bordercolor rounded-xl flex items-center justify-center text-xs text-gray-600 shadow-sm overflow-hidden"><span class="opacity-50">Gambar 2</span></div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-sm font-bold mb-2 text-white flex items-center gap-2"><i class="fa-solid fa-bars-staggered text-primary"></i> Deskripsi Aplikasi</h2>
+                    <div id="desc-short-hitv">
+                        <p class="text-xs text-gray-400 leading-relaxed font-normal mb-1.5">HiTV menyajikan berbagai drama Korea, film Asia, dan tayangan hiburan populer lainnya. Tonton dengan...</p>
+                        <button type="button" onclick="toggleDeskripsi('hitv')" class="text-primary text-[11px] font-semibold flex items-center gap-1 hover:underline select-none">Baca Selengkapnya <i class="fa-solid fa-chevron-down text-[9px]"></i></button>
+                    </div>
+                    <div id="desc-full-hitv" style="display: none;">
+                        <p class="text-xs text-gray-400 leading-relaxed font-normal mb-1.5">HiTV menyajikan berbagai drama Korea, film Asia, dan tayangan hiburan populer lainnya dengan subtitle Indonesia. Mod ini membuka fitur VIP lifetime, sehingga kamu bebas menonton seluruh konten eksklusif tanpa gangguan iklan.</p>
+                        <button type="button" onclick="toggleDeskripsi('hitv')" class="text-primary text-[11px] font-semibold flex items-center gap-1 hover:underline select-none">Tutup Selengkapnya <i class="fa-solid fa-chevron-up text-[9px]"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-5 pb-4">
+                <h2 class="text-lg font-bold text-white mb-4">Aplikasi Sejenis</h2>
+                
+                <div onclick="bukaHalaman('detail-melolo')" class="bg-cardbg rounded-xl p-4 border border-bordercolor cursor-pointer hover:border-primary/50 transition mb-3 shadow-sm select-none active:scale-95">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex gap-4 items-center">
+                            <div class="w-14 h-14 bg-black rounded-[0.8rem] flex items-center justify-center font-bold text-yellow-400 text-[11px] text-center leading-none border border-gray-800 shadow-sm">ME<br>LO<br>LO</div>
+                            <div>
+                                <h2 class="text-base font-bold text-white mb-0.5">Melolo</h2>
+                                <p class="text-gray-400 text-[10px] font-medium uppercase tracking-wide mb-1.5">POLIGON</p>
+                                <div class="flex items-center gap-1.5 text-[10px] text-gray-300 bg-appbg px-2 py-0.5 rounded w-max border border-bordercolor">
+                                    <i class="fa-solid fa-calendar-days text-primary"></i> 23 April 2026
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end">
+                            <span class="bg-primary/20 text-blue-400 text-[9px] px-2 py-1 rounded font-semibold w-max">Streaming</span>
+                        </div>
+                    </div>
+                    <div class="bg-appbg py-2.5 px-3 rounded-xl border border-bordercolor/60 text-[11px] text-gray-400 flex items-center gap-2 font-medium">
+                        <i class="fa-solid fa-wand-magic-sparkles text-primary/80"></i> Vip Premium & Tanpa Iklan ...
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <footer class="bg-cardbg border-t border-bordercolor mt-auto w-full py-10 px-4">
+            <div class="flex items-center justify-center gap-2 mb-3">
+                <i class="fa-brands fa-android text-gray-300 text-2xl"></i>
+                <span class="font-bold text-xl text-gray-300 tracking-tight">Modding Archive</span>
+            </div>
+            <p class="text-[11px] text-gray-500 max-w-sm mx-auto leading-relaxed text-center font-medium">
+                © 2026 Modding Archive Store. Platform modifikasi gratis, anti shortlink & malware.
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        let kategoriAktif = 'Semua';
+        let sortirAktif = 'Terbaru';
+
+        function toggleSidebar() {
+            let sidebar = document.getElementById('sidebar');
+            let overlay = document.getElementById('sidebarOverlay');
+            if (sidebar.classList.contains('-translate-x-full')) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function toggleKategoriModal() {
+            let modal = document.getElementById('kategoriModalOverlay');
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function toggleSortModal() {
+            let modal = document.getElementById('sortModalOverlay');
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function ubahKategori(kategori) {
+            kategoriAktif = kategori;
+            document.getElementById('teksFilterAktif').innerText = kategori;
+
+            let semuaBtn = document.querySelectorAll('.kategori-btn');
+            semuaBtn.forEach(btn => {
+                btn.classList.remove('bg-primary', 'text-white');
+                btn.classList.add('bg-appbg', 'text-gray-300');
+                btn.querySelector('.status-icon').classList.replace('text-white', 'text-transparent');
+            });
+
+            let targetBtn = document.getElementById('btn-cat-' + kategori); 
+            if(targetBtn) {
+                targetBtn.classList.remove('bg-appbg', 'text-gray-300');
+                targetBtn.classList.add('bg-primary', 'text-white');
+                targetBtn.querySelector('.status-icon').classList.replace('text-transparent', 'text-white');
+            }
+
+            document.getElementById('kategoriModalOverlay').classList.add('hidden');
+            terapkanFilterDanSortir();
+        }
+
+        function ubahSortir(tipeSortir) {
+            sortirAktif = tipeSortir;
+            document.getElementById('sortStatusBtn').innerText = tipeSortir;
+
+            let semuaBtn = document.querySelectorAll('.sort-btn');
+            semuaBtn.forEach(btn => {
+                btn.classList.remove('bg-primary', 'text-white');
+                btn.classList.add('bg-appbg', 'text-gray-300');
+                btn.querySelector('.sort-status-icon').classList.replace('text-white', 'text-transparent');
+            });
+
+            let targetBtn = document.getElementById('btn-sort-' + tipeSortir);
+            if(targetBtn) {
+                targetBtn.classList.remove('bg-appbg', 'text-gray-300');
+                targetBtn.classList.add('bg-primary', 'text-white');
+                targetBtn.querySelector('.sort-status-icon').classList.replace('text-transparent', 'text-white');
+            }
+
+            document.getElementById('sortModalOverlay').classList.add('hidden');
+            terapkanFilterDanSortir();
+        }
+
+        function terapkanFilterDanSortir() {
+            let list = document.getElementById('appList');
+            let items = Array.from(document.querySelectorAll('.app-card'));
+            
+            document.querySelectorAll('.letter-divider').forEach(el => el.remove());
+
+            items.forEach(item => {
+                let tagKategori = item.getAttribute('data-kategori') || "";
+                if (kategoriAktif === 'Semua' || tagKategori.includes(kategoriAktif)) {
+                    item.style.display = 'block';
+                    item.classList.remove('disembunyikan');
+                } else {
+                    item.style.display = 'none';
+                    item.classList.add('disembunyikan');
+                }
+            });
+
+            let visibleItems = items.filter(item => !item.classList.contains('disembunyikan'));
+
+            visibleItems.sort((a, b) => {
+                const dateA = new Date(a.getAttribute('data-date'));
+                const dateB = new Date(b.getAttribute('data-date'));
+                const namaA = a.getAttribute('data-nama').toLowerCase();
+                const namaB = b.getAttribute('data-nama').toLowerCase();
+
+                if (sortirAktif === 'Terbaru') return dateB - dateA;
+                if (sortirAktif === 'Terlama') return dateA - dateB;
+                if (sortirAktif === 'A-Z') return namaA.localeCompare(namaB);
+                if (sortirAktif === 'Z-A') return namaB.localeCompare(namaA);
+            });
+
+            let currentLetter = '';
+            visibleItems.forEach(item => {
+                if (sortirAktif === 'A-Z' || sortirAktif === 'Z-A') {
+                    let firstChar = item.getAttribute('data-nama').charAt(0).toUpperCase();
+                    if (firstChar !== currentLetter) {
+                        currentLetter = firstChar;
+                        let divBox = document.createElement('div');
+                        divBox.className = 'letter-divider text-lg font-bold text-gray-500 border-b border-bordercolor pb-1 pt-3 mb-3 ml-2';
+                        divBox.innerText = currentLetter;
+                        list.appendChild(divBox);
+                    }
+                }
+                list.appendChild(item);
+            });
+        }
+
+        function cariAplikasi() {
+            let input = document.getElementById('searchInput').value.toLowerCase();
+            let kotakAplikasi = document.querySelectorAll('.app-card');
+            
+            if(input.length > 0) {
+                bukaHalaman('beranda');
+            }
+
+            kotakAplikasi.forEach(item => {
+                let teksAplikasi = item.innerText.toLowerCase();
+                if (teksAplikasi.includes(input)) {
+                    item.style.display = "block";
+                } else {
+                    item.style.display = "none";
+                }
+            });
+            document.querySelectorAll('.letter-divider').forEach(el => el.remove());
+        }
+
+        function bukaHalaman(idTarget) {
+            const semuaHalaman = document.querySelectorAll('.page-section');
+            semuaHalaman.forEach(hal => { 
+                hal.style.display = 'none'; 
+                hal.classList.remove('page-enter'); 
+            });
+            
+            const targetElement = document.getElementById(idTarget);
+            targetElement.style.display = 'flex';
+            void targetElement.offsetWidth; 
+            targetElement.classList.add('page-enter'); 
+            window.scrollTo(0, 0); 
+        }
+
+        function toggleDeskripsi(appId) {
+            let wadahSingkat = document.getElementById('desc-short-' + appId);
+            let wadahFull = document.getElementById('desc-full-' + appId);
+            
+            if (wadahSingkat.style.display === 'block' || wadahSingkat.style.display === '') {
+                wadahSingkat.style.display = 'none';
+                wadahFull.style.display = 'block';
+            } else {
+                wadahSingkat.style.display = 'block';
+                wadahFull.style.display = 'none';
+            }
+        }
+
+        function toggleMod(appId) {
+            let moreMod = document.getElementById('more-mod-' + appId);
+            let btnMod = document.getElementById('btn-mod-' + appId);
+            
+            if (moreMod.style.display === 'none' || moreMod.style.display === '') {
+                moreMod.style.display = 'block';
+                btnMod.innerHTML = 'Sembunyikan Fitur Mod <i class="fa-solid fa-chevron-up text-[9px]"></i>';
+            } else {
+                moreMod.style.display = 'none';
+                btnMod.innerHTML = 'Tampilkan Semua Fitur Mod <i class="fa-solid fa-chevron-down text-[9px]"></i>';
+            }
+        }
+    </script>
+</body>
+</html>
